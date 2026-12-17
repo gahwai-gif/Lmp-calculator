@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#073b78">
+<title>Pregnancy LMP Calculator | Durga Devi Diagnostic Centre</title>
+<style>
+:root{--navy:#073b78;--pink:#d41472;--ink:#172033;--muted:#5b6575;--line:#dbe4ef}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font:16px/1.45 Arial,sans-serif}
+.wrap{max-width:720px;margin:auto;padding:18px}
+header{background:linear-gradient(120deg,#073b78,#145ca8);color:#fff;padding:22px 18px;border-radius:18px;text-align:center}
+header h1{font-size:23px;margin:0 0 5px}header p{margin:0;font-size:14px}
+main{background:#fff;margin-top:14px;padding:18px;border-radius:18px;box-shadow:0 5px 22px #102b4d12}
+label{display:block;font-weight:700;margin:5px 0 8px}
+input{width:100%;padding:13px;border:1px solid #b8c7d9;border-radius:10px;font-size:17px}
+button{border:0;border-radius:10px;padding:13px 16px;font-weight:700;font-size:16px;cursor:pointer}
+.primary{background:var(--pink);color:#fff;width:100%;margin-top:12px}
+.secondary{background:#eaf1fa;color:var(--navy);width:100%;margin-top:9px}
+.result{display:none;margin-top:18px}
+.edd{background:#fff5d8;border:1px solid #f0c85a;border-radius:13px;padding:15px;text-align:center}
+.edd small{display:block;font-weight:700;color:#72551a}.edd strong{font-size:25px;color:var(--pink)}
+h2{font-size:18px;color:var(--navy);margin:20px 0 10px}
+.scan{border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0}
+.scan-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.scan b{font-size:16px}.weeks{background:#eaf2ff;color:#164c8c;padding:5px 9px;border-radius:20px;font-size:13px;font-weight:700}
+.dates{font-weight:700;margin-top:7px}.note{color:var(--muted);font-size:13px;margin-top:4px}
+.notice{font-size:12px;color:var(--muted);margin-top:17px;border-top:1px solid var(--line);padding-top:12px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:16px 5px}
+@media print{body{background:#fff}.wrap{padding:0}header,main{box-shadow:none}button{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Durga Devi Diagnostic Centre</h1>
+  <p>धरसींवा | Pregnancy Ultrasound Schedule</p>
+  <p><b>LMP-Based Pregnancy Calculator</b></p>
+</header>
+<main>
+  <label for="lmp">Select LMP — first day of last menstrual period</label>
+  <input id="lmp" type="date" autocomplete="off">
+  <button class="primary" id="calculate">Calculate EDD &amp; Scan Dates</button>
+  <section class="result" id="result" aria-live="polite">
+    <div class="edd"><small>Expected Date of Delivery (EDD)</small><strong id="edd"></strong><div>LMP + 280 days (40 weeks)</div></div>
+    <h2>Recommended ultrasound timing</h2>
+    <div id="scans"></div>
+    <button class="secondary" id="copy">Copy scan schedule</button>
+    <button class="secondary" onclick="window.print()">Print schedule</button>
+  </section>
+  <div class="notice">
+    <b>Important:</b> Dates are estimates based on a regular 28-day cycle. Dating may need adjustment according to cycle length and early ultrasound findings. NT-NB: 11 weeks to 13 weeks 6 days. Anomaly scan is ideally at 18–22 weeks (18–24 weeks is an extended window). Fetal echo and Doppler/BPP are performed when clinically indicated. Consult your doctor for individual advice. Seek urgent medical care for pregnancy pain or bleeding.
+  </div>
+</main>
+<footer>Appointments / Enquiry<br><b>7880038388 | 7723078248</b></footer>
+</div>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const dayMs=86400000;
+ function parseDate(s){
+   if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(s)) return null;
+   const [y,m,d]=s.split('-').map(Number);
+   const dt=new Date(Date.UTC(y,m-1,d));
+   if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==m-1||dt.getUTCDate()!==d)return null;
+   return dt;
+ }
+ function addDays(date,n){return new Date(date.getTime()+n*dayMs)}
+ function fmt(date){return new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}).format(date)}
+ function weeksDays(days){return Math.floor(days/7)+' weeks'+(days%7?' '+days%7+' days':'')}
+ const scans=[
+  ['Dating / Viability Scan',42,63,'Pregnancy location and fetal cardiac activity'],
+  ['NT-NB Scan',77,97,'NT and nasal bone assessment'],
+  ['Anomaly / TIFFA Scan',126,168,'Detailed fetal anatomy; ideally 18–22 weeks'],
+  ['Fetal Echocardiography',154,182,'यदि आवश्यक हो / If indicated'],
+  ['Growth Scan',196,224,'Fetal growth and amniotic fluid assessment'],
+  ['Doppler / BPP',238,266,'यदि आवश्यक हो / If indicated']
+ ];
+ let shareText='';
+ $('calculate').addEventListener('click',()=>{
+   const lmp=parseDate($('lmp').value);
+   if(!lmp){alert('Please select a valid LMP date.');return}
+   const edd=addDays(lmp,280);
+   $('edd').textContent=fmt(edd);
+   const rows=scans.map(([name,a,b,note])=>{
+     const start=addDays(lmp,a),end=addDays(lmp,b);
+     return `<article class="scan"><div class="scan-top"><b>${name}</b><span class="weeks">${weeksDays(a)} – ${weeksDays(b)}</span></div><div class="dates">${fmt(start)} – ${fmt(end)}</div><div class="note">${note}</div></article>`;
+   }).join('');
+   $('scans').innerHTML=rows;
+   shareText='Durga Devi Diagnostic Centre\\nLMP: '+fmt(lmp)+'\\nEDD: '+fmt(edd)+'\\n\\n'+scans.map(([name,a,b,note])=>name+' ('+weeksDays(a)+'–'+weeksDays(b)+'): '+fmt(addDays(lmp,a))+' – '+fmt(addDays(lmp,b))+' — '+note).join('\\n');
+   $('result').style.display='block';
+ });
+ $('copy').addEventListener('click',async()=>{
+   try{await navigator.clipboard.writeText(shareText);alert('Schedule copied.');}
+   catch(e){const t=document.createElement('textarea');t.value=shareText;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();alert('Schedule copied.');}
+ });
+})();
+</script>
+</body>
+</html>
